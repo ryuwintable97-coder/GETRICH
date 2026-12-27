@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#3182f6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="GETTICH" />
-  <title>GETTICH · 2027 생존 가계부</title>
+  <meta name="apple-mobile-web-app-title" content="GER RICH" />
+  <title>GER RICH · 2027 생존 가계부</title>
   <link id="pwa-manifest" rel="manifest" />
   <style>
     :root {
@@ -129,7 +129,7 @@
     input, select {
       width: 100%; border: 1.5px solid #e5e8eb; background: var(--surface-muted);
       color: var(--text); border-radius: var(--radius-sm); padding: 13px 14px;
-      font-size: 16px; /* iOS 자동 줌 방지 */
+      font-size: 16px;
       font-family: inherit; outline: none; transition: border-color 0.15s ease;
     }
     input:focus, select:focus { border-color: var(--toss-blue); background: var(--surface); }
@@ -253,7 +253,7 @@
   <div class="app">
     <header class="header">
       <div class="brand-wrap">
-        <div class="brand">GET<span>TICH</span></div>
+        <div class="brand">GER <span>RICH</span></div>
         <span class="net-dot" id="netStatus">온라인</span>
       </div>
       <div class="header-actions">
@@ -424,10 +424,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'gettich_tx_v1';
-    const QUEUE_KEY = 'gettich_sync_queue_v1';
-    const SETTINGS_KEY = 'gettich_settings_v1';
-    const DEFAULT_GAS_URL = ''; // 필요 시 /exec URL 기본값 기입 가능
+    const STORAGE_KEY = 'ger_rich_tx_v1';
+    const QUEUE_KEY = 'ger_rich_sync_queue_v1';
+    const SETTINGS_KEY = 'ger_rich_settings_v1';
+    const DEFAULT_GAS_URL = '';
 
     const CATEGORIES = {
       income: ['고정수입 · 급여', '기타수입 · 환급·정산'],
@@ -775,7 +775,7 @@
       if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
       playBeep();
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(`GETTICH · ${label} 기입 알림`, { body: msg });
+        new Notification(`GER RICH · ${label} 기입 알림`, { body: msg });
       } else if (isTest) {
         showToast(msg);
       }
@@ -880,8 +880,8 @@
 
     function setupManifest() {
       const manifest = {
-        name: 'GETTICH 생존 가계부',
-        short_name: 'GETTICH',
+        name: 'GER RICH 생존 가계부',
+        short_name: 'GER RICH',
         start_url: '.',
         display: 'standalone',
         background_color: '#f4f6f8',
