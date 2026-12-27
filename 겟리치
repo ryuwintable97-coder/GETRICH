@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0f12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>2027년 1월 생존 가계부</title>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: #16191f;
+      --surface-2: #1f242c;
+      --cream: #f5efe6;
+      --muted: #9aa3b2;
+      --accent: #ff6b2b;
+      --neon: #44d52c;
+      --danger: #ff4d4f;
+      --border: rgba(255,255,255,0.09);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--cream);
+      padding-bottom: 92px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .pill-toggle {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px;
+    }
+    .pill-toggle button {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pill-toggle button.active { background: var(--accent); color: #fff; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    }
+    .hero-label { font-size: 12px; color: var(--muted); }
+    .hero-balance { font-size: 34px; font-weight: 900; margin: 4px 0; color: var(--neon); letter-spacing: -0.03em; }
+    .hero-balance.warn { color: var(--accent); }
+    .hero-balance.danger { color: var(--danger); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .kpi { background: var(--surface-2); border-radius: 12px; padding: 10px; }
+    .kpi .k { font-size: 11px; color: var(--muted); }
+    .kpi .v { font-size: 14px; font-weight: 800; margin-top: 3px; }
+    .bar-wrap { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--neon), var(--accent)); width: 0%; transition: width 0.25s ease; }
+    .section-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; background: var(--surface-2); color: var(--cream);
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 14px;
+    }
+    .btn {
+      border: 0; border-radius: 12px; padding: 12px 14px; font-size: 14px;
+      font-weight: 800; cursor: pointer; width: 100%;
+    }
+    .btn-primary { background: var(--neon); color: #091108; }
+    .btn-secondary { background: var(--surface-2); color: var(--cream); border: 1px solid var(--border); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .ledger-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px;
+    }
+    .ledger-item:last-child { border-bottom: 0; }
+    .ledger-date { font-size: 12px; font-weight: 700; color: var(--cream); }
+    .ledger-meta { font-size: 12px; color: var(--muted); }
+    .ledger-amt { font-size: 14px; font-weight: 800; text-align: right; }
+    .tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--cream); margin-right: 6px; }
+    .fixed-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .fixed-row:last-child { border-bottom: 0; }
+    .status-msg { font-size: 12px; color: var(--neon); margin-top: 8px; min-height: 18px; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(13,15,18,0.95); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: flex; justify-content: center;
+    }
+    .bottom-nav-inner { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 520px; }
+    .nav-btn {
+      background: transparent; border: 0; color: var(--muted); padding: 12px 6px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--neon); }
+    .hidden { display: none; }
+    .small-del { background: transparent; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>2027년 1월 생존 가계부</h1>
+        <p>현금인출 48만 원 차감형 · 모바일 전용</p>
+      </div>
+      <div class="pill-toggle" role="group" aria-label="목표 기준 전환">
+        <button id="mode48" class="active" onclick="setGoalMode(480000)">48만 한도</button>
+        <button id="mode40" onclick="setGoalMode(400000)">40만 목표</button>
+      </div>
+    </div>
+
+    <!-- 탭 1: 홈/입력 -->
+    <section id="tab-home">
+      <div class="card">
+        <div class="hero-label" id="heroLabel">남은 생존 잔액 (48만 원 한도 기준)</div>
+        <div class="hero-balance" id="remainingBalance">480,000원</div>
+        <div class="bar-wrap"><div class="bar-fill" id="progressBar"></div></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">누적 지출</div><div class="v" id="totalSpent">0원</div></div>
+          <div class="kpi"><div class="k">오늘 권장 한도</div><div class="v" id="dailyAllowance">15,483원</div></div>
+          <div class="kpi"><div class="k">무지출 일수</div><div class="v" id="noSpendCount">0일</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>오늘 지출 입력</span><span style="font-size:11px;color:var(--muted);">0원 입력 시 무지출</span></div>
+        <div class="form-grid">
+          <div>
+            <label for="dateInput">날짜 (2027년 1월)</label>
+            <input type="date" id="dateInput" min="2027-01-01" max="2027-01-31" value="2027-01-01" />
+          </div>
+          <div>
+            <label for="categoryInput">지출 구분</label>
+            <select id="categoryInput">
+              <option value="식비">식비</option>
+              <option value="카페">카페</option>
+              <option value="편의점">편의점</option>
+              <option value="교통">교통</option>
+              <option value="생활/기타">생활/기타</option>
+              <option value="무지출">무지출</option>
+            </select>
+          </div>
+          <div>
+            <label for="amountInput">금액 (원)</label>
+            <input type="number" id="amountInput" placeholder="예: 8500" min="0" step="100" />
+          </div>
+          <div>
+            <label for="memoInput">메모</label>
+            <input type="text" id="memoInput" placeholder="예: 국밥, 아메리카노" />
+          </div>
+          <div class="full">
+            <button class="btn btn-primary" onclick="addEntry()">기록 저장 및 차감</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="quickNoSpend()">오늘 무지출(0원) 찍기</button>
+          <button class="btn btn-secondary" onclick="syncToSheet()">시트 동기화(POST)</button>
+        </div>
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>최근 기록</span><span id="entryCountLabel" style="font-size:12px;color:var(--muted);">0건</span></div>
+        <div id="recentList"><div class="ledger-meta">아직 기록이 없어. 위에서 첫 지출을 남겨봐.</div></div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 전체 내역 -->
+    <section id="tab-ledger" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>1월 전체 기록</span><span id="ledgerSummary" style="font-size:12px;color:var(--muted);"></span></div>
+        <div id="fullList"></div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-secondary" onclick="exportCSV()">CSV 다운로드</button>
+          <button class="btn btn-secondary" onclick="pullFromSheet()">시트 불러오기(GET)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 고정비·연동 -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="section-title"><span>월 고정지출 기준 (200만 원)</span></div>
+        <div class="fixed-row"><span>삼성카드 (월세·통신 포함 / 인출 30만)</span><strong>690,000원</strong></div>
+        <div class="fixed-row"><span>신한카드</span><strong>530,000원</strong></div>
+        <div class="fixed-row"><span>롯데카드 (현금인출 가능 18만)</span><strong>180,000원</strong></div>
+        <div class="fixed-row"><span>대출 상환</span><strong>450,000원</strong></div>
+        <div class="fixed-row"><span>보험료</span><strong>150,000원</strong></div>
+        <div class="fixed-row"><span><strong>고정지출 합계</strong></span><strong>2,000,000원</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>구글 스프레드시트 연동 URL</span></div>
+        <label for="webhookUrl">Apps Script 웹 앱 주소 (/exec)</label>
+        <input type="url" id="webhookUrl" value="https://script.google.com/macros/s/AKfycbxe4en_P7mrl6feQvIW1-RTe81sMGRt-JloRt9rrXi2IadDnTcUilfQDJy8y0Qhu-8xng/exec" />
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveWebhook()">URL 저장</button>
+          <button class="btn btn-secondary" onclick="pullFromSheet()">데이터 불러오기</button>
+        </div>
+        <div class="status-msg" id="settingsMsg"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">홈·입력</button>
+      <button class="nav-btn" id="nav-ledger" onclick="switchTab('ledger')">전체내역</button>
+      <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">고정비·연동</button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'yooca_jan2027_ledger_v1';
+    const CONFIG_KEY = 'yooca_jan2027_config_v1';
+    const BASE_LIMIT = 480000;
+    const DEFAULT_WEBHOOK = 'https://script.google.com/macros/s/AKfycbxe4en_P7mrl6feQvIW1-RTe81sMGRt-JloRt9rrXi2IadDnTcUilfQDJy8y0Qhu-8xng/exec';
+
+    let state = loadState();
+    let config = loadConfig();
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function loadConfig() {
+      try {
+        return Object.assign({ goalMode: BASE_LIMIT, webhookUrl: DEFAULT_WEBHOOK }, JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}'));
+      } catch {
+        return { goalMode: BASE_LIMIT, webhookUrl: DEFAULT_WEBHOOK };
+      }
+    }
+    function saveConfig() {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    }
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('ko-KR') + '원';
+    }
+    function setGoalMode(mode) {
+      config.goalMode = mode;
+      saveConfig();
+      render();
+    }
+    function switchTab(tab) {
+      ['home', 'ledger', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+    function addEntry() {
+      const date = document.getElementById('dateInput').value || '2027-01-01';
+      const category = document.getElementById('categoryInput').value;
+      const amount = Math.max(0, Number(document.getElementById('amountInput').value || 0));
+      const memo = document.getElementById('memoInput').value.trim();
+
+      state.push({ id: Date.now(), date, category, amount, memo });
+      saveState();
+      document.getElementById('amountInput').value = '';
+      document.getElementById('memoInput').value = '';
+      document.getElementById('statusMsg').textContent = `${date} ${category} ${fmt(amount)} 저장 완료!`;
+      render();
+    }
+    function quickNoSpend() {
+      const date = document.getElementById('dateInput').value || '2027-01-01';
+      state.push({ id: Date.now(), date, category: '무지출', amount: 0, memo: '무지출 데이' });
+      saveState();
+      document.getElementById('statusMsg').textContent = `${date} 무지출(0원) 기록 완료!`;
+      render();
+    }
+    function deleteEntry(id) {
+      state = state.filter(item => item.id !== id);
+      saveState();
+      render();
+    }
+    function saveWebhook() {
+      config.webhookUrl = document.getElementById('webhookUrl').value.trim() || DEFAULT_WEBHOOK;
+      saveConfig();
+      document.getElementById('settingsMsg').textContent = '연동 URL이 저장되었어.';
+    }
+    async function pullFromSheet() {
+      const url = config.webhookUrl || DEFAULT_WEBHOOK;
+      const msgEl = document.getElementById('settingsMsg');
+      const homeMsg = document.getElementById('statusMsg');
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.entries)) {
+          const imported = data.entries
+            .filter(e => Number(e.amount || 0) > 0 || (e.category && e.category.trim() !== ''))
+            .map((e, i) => ({
+              id: 100000 + i,
+              date: e.date,
+              category: e.category || '기타',
+              amount: Number(e.amount || 0),
+              memo: e.memo || ''
+            }));
+          if (imported.length > 0) {
+            state = imported;
+            saveState();
+            render();
+          }
+          const txt = `시트 불러오기 완료 (남은 잔액: ${fmt(data.remaining)})`;
+          msgEl.textContent = txt;
+          homeMsg.textContent = txt;
+        }
+      } catch (err) {
+        const txt = '불러오기 실패: 브라우저 CORS/네트워크 확인 필요';
+        msgEl.textContent = txt;
+        homeMsg.textContent = txt;
+      }
+    }
+    async function syncToSheet() {
+      const url = config.webhookUrl || DEFAULT_WEBHOOK;
+      const homeMsg = document.getElementById('statusMsg');
+      const byDay = {};
+      state.forEach(item => {
+        const day = parseInt((item.date || '').split('-')[2], 10);
+        if (!day || day < 1 || day > 31) return;
+        if (!byDay[day]) byDay[day] = { day, category: item.category, memo: item.memo, amount: 0 };
+        byDay[day].amount += Number(item.amount || 0);
+        if (item.memo) byDay[day].memo = byDay[day].memo ? `${byDay[day].memo}, ${item.memo}` : item.memo;
+      });
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ entries: Object.values(byDay) })
+        });
+        homeMsg.textContent = '시트 동기화 요청을 보냈어. 시트에서 반영을 확인해 봐.';
+      } catch {
+        homeMsg.textContent = '동기화 요청 중 오류가 발생했어.';
+      }
+    }
+    function exportCSV() {
+      const rows = [['날짜', '구분', '금액', '메모']];
+      state.forEach(r => rows.push([r.date, r.category, r.amount, (r.memo || '').replace(/,/g, ' ')]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '2027년_1월_생존가계부.csv';
+      a.click();
+    }
+    function render() {
+      document.getElementById('mode48').classList.toggle('active', config.goalMode === BASE_LIMIT);
+      document.getElementById('mode40').classList.toggle('active', config.goalMode === 400000);
+      document.getElementById('webhookUrl').value = config.webhookUrl || DEFAULT_WEBHOOK;
+
+      const spent = state.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const target = config.goalMode || BASE_LIMIT;
+      const remaining = target - spent;
+      const noSpendDates = new Set(state.filter(i => i.category === '무지출' || Number(i.amount) === 0).map(i => i.date));
+
+      const balanceEl = document.getElementById('remainingBalance');
+      balanceEl.textContent = fmt(remaining);
+      balanceEl.className = 'hero-balance' + (remaining < 0 ? ' danger' : remaining < 80000 ? ' warn' : '');
+      document.getElementById('heroLabel').textContent =
+        target === 400000 ? '남은 예산 (1단계 40만 원 절약 목표 기준)' : '남은 생존 잔액 (48만 원 한도 기준)';
+
+      const pct = Math.min(100, Math.max(0, (spent / target) * 100));
+      document.getElementById('progressBar').style.width = pct + '%';
+
+      document.getElementById('totalSpent').textContent = fmt(spent);
+      document.getElementById('dailyAllowance').textContent = fmt(Math.max(0, Math.round(remaining / 31)));
+      document.getElementById('noSpendCount').textContent = noSpendDates.size + '일';
+
+      const sorted = [...state].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      document.getElementById('entryCountLabel').textContent = sorted.length + '건';
+
+      const recentHtml = sorted.slice(0, 5).map(item => `
+        <div class="ledger-item">
+          <div>
+            <div class="ledger-date"><span class="tag">${item.category}</span>${item.date}</div>
+            <div class="ledger-meta">${item.memo || '-'}</div>
+          </div>
+          <div class="ledger-amt">${fmt(item.amount)}<button class="small-del" onclick="deleteEntry(${item.id})">삭제</button></div>
+        </div>
+      `).join('');
+      document.getElementById('recentList').innerHTML = recentHtml || '<div class="ledger-meta">아직 기록이 없어. 위에서 첫 지출을 남겨봐.</div>';
+
+      document.getElementById('ledgerSummary').textContent = `총 ${sorted.length}건 · ${fmt(spent)}`;
+      document.getElementById('fullList').innerHTML = sorted.map(item => `
+        <div class="ledger-item">
+          <div>
+            <div class="ledger-date"><span class="tag">${item.category}</span>${item.date}</div>
+            <div class="ledger-meta">${item.memo || '-'}</div>
+          </div>
+          <div class="ledger-amt">${fmt(item.amount)}<button class="small-del" onclick="deleteEntry(${item.id})">삭제</button></div>
+        </div>
+      `).join('') || '<div class="ledger-meta">기록된 내역이 없어.</div>';
+    }
+    render();
+  </script>
+</body>
+</html>
